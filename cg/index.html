@@ -222,6 +222,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .unbar u{text-decoration:none;color:var(--gold)}.unbar{flex-wrap:wrap;display:flex;align-items:center;gap:calc(1*var(--u));font-size:max(10px,calc(1.4*var(--u)));color:var(--dim)}.unbar i{flex:1;height:max(4px,calc(.7*var(--u)));background:#2a2650;position:relative;max-width:calc(18*var(--u))}.unbar i b{position:absolute;inset:0 auto 0 0;background:var(--gold)}
 .toast{position:absolute;right:calc(1.5*var(--u));top:22%;z-index:9;background:rgba(8,7,20,.92);border:max(1px,calc(.15*var(--u))) solid var(--gold);padding:calc(.8*var(--u)) calc(1.4*var(--u));font-size:max(11px,calc(1.6*var(--u)));color:#fff;display:flex;flex-direction:column;gap:calc(.2*var(--u));opacity:0;pointer-events:none}
 .toast b{color:var(--gold);font-size:max(9px,calc(1.2*var(--u)));letter-spacing:.1em}.toast i{font-style:normal;color:var(--dim);font-size:max(9px,calc(1.2*var(--u)))}
+.toast.mid{right:auto;left:50%;top:calc(13.6*var(--u));translate:-50% 0;align-items:center;text-align:center}
 .toast.show{animation:toast 4s ease-out forwards}@keyframes toast{0%{opacity:0;transform:translateX(calc(3*var(--u)))}8%,85%{opacity:1;transform:none}100%{opacity:0}}
 .achg{display:grid;grid-template-columns:repeat(2,1fr);gap:calc(.8*var(--u)) calc(1.6*var(--u));font-size:max(10px,calc(1.5*var(--u)));max-width:calc(86*var(--u))}
 .achg div{border-left:calc(.5*var(--u)) solid #3a3560;padding:calc(.4*var(--u)) calc(1*var(--u));color:var(--dim);text-align:left}.achg div.on{border-color:var(--gold);color:#fff}.achg div b{display:block;font-size:max(11px,calc(1.7*var(--u)))}.achg div.on b{color:var(--gold)}
@@ -252,7 +253,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ekw{position:relative;flex:none}.ek{position:absolute;left:50%;bottom:calc(-.5*var(--u));transform:translateX(-50%);font-family:var(--fd);font-weight:400;font-size:max(6px,calc(1*var(--u)));background:#000;color:#fff;border:1px solid #6d679c;padding:calc(.2*var(--u)) calc(.5*var(--u));z-index:2}.ek:empty{display:none}
 .ekw.rdy{animation:ekg .7s steps(4) infinite alternate}.ekw.rdy .ek{border-color:var(--gold);color:var(--gold)}
 @keyframes ekg{from{filter:drop-shadow(0 0 calc(.3*var(--u)) var(--gold))}to{filter:drop-shadow(0 0 calc(1.4*var(--u)) var(--gold)) brightness(1.4)}}
-#net.busy .row:not(.keep){display:none}#net.busy #netmsg::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.7em;border:2px solid var(--gold);border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:spin 1s linear infinite}@keyframes spin{to{rotate:360deg}}
+#net.busy .row:not(.keep),#net.full .row:not(.keep){display:none}#net.busy #netmsg::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.7em;border:2px solid var(--gold);border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:spin 1s linear infinite}@keyframes spin{to{rotate:360deg}}
 #net.busy #netmsg{color:#fff;font-size:max(13px,calc(2*var(--u)))}
 body.touch .title>p:first-of-type{display:none}
 @media (max-height:400px){body.touch .title h2 br{display:none}body.touch .title{max-width:min(46vw,calc(60*var(--u)));gap:calc(.8*var(--u))}body.touch .title h2{font-size:calc(4.4*var(--u))}}
@@ -380,7 +381,7 @@ kbd{font-family:var(--fd);font-size:9px;background:#0b0a17;border:1px solid var(
       <p id="netmsg"></p>
       <div class="row"><div class="dd" id="npre"><button id="nprb" aria-haspopup="listbox"></button><div id="nprl" hidden></div></div></div>
       <div class="row"><button id="nhost">Create room</button><input id="ncode" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Room code"><button id="njoin">Join</button><button id="nwatch">Watch</button></div>
-      <div class="row keep"><button id="nback">Back</button></div>
+      <div class="row keep"><button id="nfullw" hidden>Watch</button><button id="nback">Back</button></div>
     </div>
     <div class="ov" id="qv" hidden>
       <h2>Daily <em>Quests</em></h2>
@@ -738,7 +739,7 @@ const isUn=e=>!!SV.un[e.fx],unCount=()=>EL.filter(isUn).length;
 function unlockN(n){const got=[];for(let i=0;i<n;i++){const pool=EL.filter(e=>!isUn(e));if(!pool.length)break;const e=pick(pool);SV.un[e.fx]=1;got.push(e)}return got}
 const unHtml=(got,why)=>got.length?'<p class="mxup un">'+why+got.map(e=>`<i class="th" style="background-position:${thumbPos(e.i)}"></i>${e.name}`).join(' ')+`<small>${unCount()} / ${EL.length} unlocked</small></p>`:'';
 const dayStr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},today=()=>dayStr(Date.now());
-function toast(a,b,c){const t=$('toast');t.innerHTML='<b>'+a+'</b>'+b+(c?'<i>'+c+'</i>':'');t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
+function toast(a,b,c){const t=$('toast');t.innerHTML='<b>'+a+'</b>'+b+(c?'<i>'+c+'</i>':'');t.hidden=false;t.classList.toggle('mid',G.phase!=='menu');t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
 // 每天第一次打开：连续登录天数 +1（断了就从 1 重新算），并送一个元素
 function dayCheck(){const td=today();if(SV.day.last===td)return;const cont=SV.day.last===dayStr(Date.now()-864e5);SV.day.streak=cont?SV.day.streak+1:1;const first=!SV.day.last&&!SV.w;SV.day.last=td;
   if(!first){const got=unlockN(SV.day.streak%7===0?3:1);if(got.length)toast('DAY '+SV.day.streak+' STREAK','Unlocked '+got.map(e=>e.name).join(', '),'Come back tomorrow for more')}saveLO()}
@@ -1295,7 +1296,7 @@ function ftSpawn(wx,wy,txt,col,sz,crit,cn){const e=document.createElement('div')
   const b=document.createElement('b'),i=document.createElement('i');i.textContent=txt;b.appendChild(i);e.appendChild(b);stageEl.appendChild(e);ftPut(e,wx,wy,b,1.5);return{e,b,i,wx,wy,tm:setTimeout(()=>e.remove(),830)}}
 const ftSize=(ty,val)=>(ty==='c'?1.6:ty==='g'?.75:1)*(1+Math.min(.8,val/(70*DM)));
 // 同一个技能的多段伤害合在一个数字里跳动累加；不同来源的数字再汇成头顶的总数
-function ftext(f,val,ty,sid){EVT({k:'t',i:f.idx,n:val,ty,s:sid||0});const dmg=!(ty==='h'||ty==='m'||ty==='i'||ty==='g'),M=f.ftM||(f.ftM={}),o=sid&&dmg?M[sid]:null,live=o&&G.frame-o.t<45;
+function ftext(f,val,ty,sid){EVT({k:'t',i:f.idx,v:val,ty,s:sid||0});const dmg=!(ty==='h'||ty==='m'||ty==='i'||ty==='g'),M=f.ftM||(f.ftM={}),o=sid&&dmg?M[sid]:null,live=o&&G.frame-o.t<45;
   if(dmg){const on=f.sumT>0;f.sum=(on?f.sum:0)+val;f.sumN=(on?f.sumN:0)+(live?0:1);f.sumT=54;if(!on)f.sumC=0;if(ty==='c')f.sumC=1;f.sumB=1}
   if(live){o.v+=val;o.t=G.frame;if(ty==='c'&&!o.c){o.c=1;o.e.classList.add('crit');o.e.style.setProperty('--c',FTC.c)}
     o.i.textContent=fmtN(o.v)+(o.c?'!':'');o.e.style.setProperty('--s',ftSize(o.c?'c':ty,o.v).toFixed(2));ftPut(o.e,o.wx,o.wy,o.b,1.5);
@@ -1602,7 +1603,7 @@ function gEvt(e){const f=G.f[e.i],o=f&&G.f[1-e.i];switch(e.k){
   case 'y':say(String(e.t).slice(0,12),clamp(+e.fr||40,10,200),e.cn);if(e.t==='K.O.'){snd('ko');koFx(G.f[0].hp<=G.f[1].hp?G.f[0]:G.f[1])}if(e.t==='FIGHT!')snd('go');break;
   case 'r':P=[];FX=[];GH=[];SIG=[];SKL=[];PORT=[];DEB=[];pips();break;
   case 'x':if(f)severFx(f,clamp(e.l|0,0,4),e.d<0?-1:1);break;
-  case 't':if(f)ftext(f,clamp(+e.n||0,0,1e12),String(e.ty),+e.s||0);break;
+  case 't':if(f)ftext(f,clamp(+e.v||0,0,1e12),String(e.ty),+e.s||0);break;
   case 'o':{const w=e.w?1:0;if(w===meI()&&!(net&&net.watch))ach('online');snd(w===1?'win':'lose');pips();G.phase='over';closePause();$('pauseb').hidden=true;$('rest').innerHTML=`<em>${G.f[w].ch.name}</em> wins`+mxEnd(w);$('again').hidden=!!net.watch;$('again').textContent='Rematch';$('res').hidden=false}break;
   case 'm':net.rm=0;startMatch(null,null);break}}
 function guestStep(){const[a,b]=G.f,s=net.snap;
@@ -1624,7 +1625,9 @@ function peerLeft(m){if(!net||net.gone)return;net.gone=1;if(G.net==='host'&&NR)t
   const was=G.phase==='over';G.phase='over';cut.classList.remove('show');msg.classList.remove('show');G.msgT=0;G.cine=0;ftClear();closePause();$('pauseb').hidden=true;snd('lose');
   if(!was)$('rest').innerHTML='Match <em>over</em>';$('resm').textContent=m||(was?'Your opponent has left. A rematch is not possible.':'Your opponent left the match.');$('again').hidden=true;$('res').hidden=false}
 function leaveNet(m){peerLeft(m)}
-function netMsg(t){$('netmsg').textContent=t}
+function netMsg(t){$('netmsg').textContent=t;$('nfullw').hidden=true;$('net').classList.remove('full')}
+// 房间满了：说明情况，给一个观战按钮
+function roomFull(code){netMsg('Room '+code+' is full: two players are already in a match. You can watch it, or go back.');$('net').classList.remove('busy');$('net').classList.add('full');const b=$('nfullw');b.hidden=false;b.onclick=()=>{snd('sel');b.hidden=true;netJoin(code,'watch')}}
 addEventListener('visibilitychange',()=>{if(net)net.last=Math.max(net.last,G.frame-60)});
 let npv=-1;
 function netLo(){const v=npv;return(v>=0&&SV.pre[v]&&loFrom(SV.pre[v].ids))||LO[0]}
@@ -1640,7 +1643,8 @@ async function netJoin(code,role){G.netCode=code;if(role===true)role='host';else
     room.on('hi',m=>{if(m.isMe||!m.data||!Array.isArray(m.data.lo))return;
       if(!started){started=true;const who=cleanName(m.data.nm)||'An opponent';$('netmsg').innerHTML=who+' joined the room! The match is about to start…';snd('buff');room.emit('soon',{to:m.peer,nm:MYNAME.slice(0,16)}).catch(()=>{});
         pend={peer:m.peer,t:setTimeout(()=>{pend=null;if(NR!==room)return;startNet('host',m.data.lo,m.peer,{nm:m.data.nm});go(m.peer)},2500)}}
-      else if(net&&G.net==='host'&&G.frame-net.last>120){net.peer=m.peer;net.last=G.frame;net.pid=0;go(m.peer)}})}   // 对手刷新页面后用同一个房间码回来
+      else if(net&&G.net==='host'&&G.frame-net.last>120){net.peer=m.peer;net.last=G.frame;net.pid=0;go(m.peer)}
+      else if(m.peer!==(net?net.peer:pend&&pend.peer))room.emit('full',{to:m.peer}).catch(()=>{})})}   // 房间已经有两个人：告诉后来的人   // 对手刷新页面后用同一个房间码回来
   // 对方离开（主动退出、关页面或连接断开）
   room.on('bye',m=>{if(m.isMe||NR!==room)return;if(pend&&m.peer===pend.peer){clearTimeout(pend.t);pend=null;started=false;netMsg('Room code '+code+'. The other player left. Still waiting for an opponent…');return}
     if(net&&(m.peer===net.peer))peerLeft(net.watch?'The host closed the room.':'');else if(!net&&role!=='host'){clearInterval(hiT);NR=null;room.leave().catch(()=>{});$('net').classList.remove('busy');netMsg('The host closed the room.')}});
@@ -1651,7 +1655,8 @@ async function netJoin(code,role){G.netCode=code;if(role===true)role='host';else
     room.on('st',m=>{if(!net||G.net!=='guest'||m.peer!==net.peer)return;const d=m.data;if(d&&d.n>net.sn&&Array.isArray(d.f)){net.sn=d.n;net.snap=d}});
     if(watch)room.on('meta',m=>{if(m.isMe||started||!m.data||!Array.isArray(m.data.lo0))return;started=true;startNet('watch',m.data.lo0,m.peer,{lo1:m.data.lo1,stage:m.data.stage})});
     else{room.on('hi',m=>{if(m.isMe&&m.sameTab)me=m.peer});
-      room.on('go',m=>{if(m.isMe||started||!m.data)return;if(!me||m.data.to!==me){if(me&&G.frame-(net0||0)>200){netMsg('That room is full. You can press Watch instead.');$('net').classList.remove('busy')}return}clearInterval(hiT);started=true;startNet('guest',m.data.lo,m.peer,{lo1:m.data.lo1,stage:m.data.stage,nm:m.data.nm})});
+      room.on('full',m=>{if(m.isMe||started||!m.data||!me||m.data.to!==me||NR!==room)return;started=true;clearInterval(hiT);roomFull(code)});
+      room.on('go',m=>{if(m.isMe||started||!m.data)return;if(!me||m.data.to!==me)return;clearInterval(hiT);started=true;startNet('guest',m.data.lo,m.peer,{lo1:m.data.lo1,stage:m.data.stage,nm:m.data.nm})});
       const hi=()=>{if(NR!==room||started){clearInterval(hiT);return}room.emit('hi',{lo:loIds(NLO),nm:MYNAME.slice(0,16)}).catch(()=>{})};hi();hiT=setInterval(hi,1200)}}}
 $('m3').addEventListener('click',()=>{initAudio();snd('sel');$('hub').hidden=true;$('net').hidden=false;
   netOpen();
