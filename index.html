@@ -176,6 +176,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .toast{position:absolute;right:1.5cqw;top:22%;z-index:9;background:rgba(8,7,20,.92);border:max(1px,.15cqw) solid var(--gold);padding:.8cqw 1.4cqw;font-size:max(11px,1.6cqw);color:#fff;display:flex;flex-direction:column;gap:.2cqw;opacity:0;pointer-events:none}
 .toast b{color:var(--gold);font-size:max(9px,1.2cqw);letter-spacing:.1em}.toast i{font-style:normal;color:var(--dim);font-size:max(9px,1.2cqw)}
 .toast.mid{right:auto;left:50%;top:13.6cqw;translate:-50% 0;align-items:center;text-align:center}
+.toast.inres{position:static;translate:none;margin-top:1.6cqw;align-items:center;text-align:center;flex:none}
 .toast.show{animation:toast 4s ease-out forwards}@keyframes toast{0%{opacity:0;transform:translateX(3cqw)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
 .achg{display:grid;grid-template-columns:repeat(2,1fr);gap:.8cqw 1.6cqw;font-size:max(10px,1.5cqw);max-width:86cqw}
 .achg div{border-left:.5cqw solid #3a3560;padding:.4cqw 1cqw;color:var(--dim);text-align:left}.achg div.on{border-color:var(--gold);color:#fff}.achg div b{display:block;font-size:max(11px,1.7cqw)}.achg div.on b{color:var(--gold)}
@@ -208,6 +209,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes ekg{from{filter:drop-shadow(0 0 .3cqw var(--gold))}to{filter:drop-shadow(0 0 1.4cqw var(--gold)) brightness(1.4)}}
 #net.busy .row:not(.keep),#net.full .row:not(.keep){display:none}#net.busy #netmsg::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.7em;border:2px solid var(--gold);border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:spin 1s linear infinite}@keyframes spin{to{rotate:360deg}}
 #net.busy #netmsg{color:#fff;font-size:max(13px,2cqw)}
+.nsrv{margin:0;font-size:max(10px,1.3cqw);color:var(--dim)}.nsrv b{color:#cfd3ff;font-weight:normal}
+.netq{position:absolute;left:50%;bottom:.6cqw;translate:-50% 0;z-index:9;font-size:max(9px,1.15cqw);color:#cfd3ff;background:rgba(8,7,20,.6);padding:.15cqw .7cqw;pointer-events:none;white-space:nowrap}
 body.touch .title>p:first-of-type{display:none}
 @media (max-height:400px){body.touch .title h2 br{display:none}body.touch .title{max-width:min(46vw,60cqw);gap:.8cqw}body.touch .title h2{font-size:4.4cqw}}
 .mini{align-self:flex-start;pointer-events:auto}
@@ -330,6 +333,7 @@ kbd{font-family:var(--fd);font-size:9px;background:#0b0a17;border:1px solid var(
     <div class="ov" id="net" hidden>
       <h2>联机<em>对战</em></h2>
       <p id="netmsg"></p>
+      <p id="nsrv" class="nsrv"></p>
       <div class="row"><div class="dd" id="npre"><button id="nprb" aria-haspopup="listbox"></button><div id="nprl" hidden></div></div></div>
       <div class="row"><button id="nhost">创建房间</button><input id="ncode" inputmode="numeric" maxlength="4" placeholder="房间码" aria-label="房间码"><button id="njoin">加入房间</button><button id="nwatch">观战</button></div>
       <div class="row keep"><button id="nfullw" hidden>观战</button><button id="nback">返回大厅</button></div>
@@ -359,6 +363,7 @@ kbd{font-family:var(--fd);font-size:9px;background:#0b0a17;border:1px solid var(
         <button id="toMenu">返回大厅</button></div>
     </div>
     <div class="toast" id="toast" hidden></div>
+    <div class="netq" id="netq" hidden></div>
   </div>
 
   <div class="pad" id="pad">
@@ -713,7 +718,10 @@ const isUn=e=>!!SV.un[e.fx],unCount=()=>EL.filter(isUn).length;
 function unlockN(n){const got=[];for(let i=0;i<n;i++){const pool=EL.filter(e=>!isUn(e));if(!pool.length)break;const e=pick(pool);SV.un[e.fx]=1;got.push(e)}return got}
 const unHtml=(got,why)=>got.length?'<p class="mxup un">'+why+got.map(e=>`<i class="th" style="background-position:${thumbPos(e.i)}"></i>${e.name}`).join(' ')+`<small>已解锁 ${unCount()} / ${EL.length}</small></p>`:'';
 const dayStr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},today=()=>dayStr(Date.now());
-function toast(a,b,c){const t=$('toast');t.innerHTML='<b>'+a+'</b>'+b+(c?'<i>'+c+'</i>':'');t.hidden=false;t.classList.toggle('mid',G.phase!=='menu');t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
+// 结算面板打开时，提示放进面板里按钮下面，不会盖住标题或被盖住
+function placeToast(){const t=$('toast'),r=$('res'),inR=!r.hidden;if(inR&&t.parentNode!==r)r.appendChild(t);else if(!inR&&t.parentNode===r)r.parentNode.appendChild(t);t.classList.toggle('inres',inR)}
+if(window.MutationObserver)new MutationObserver(placeToast).observe($('res'),{attributes:true,attributeFilter:['hidden']});
+function toast(a,b,c){const t=$('toast');placeToast();t.innerHTML='<b>'+a+'</b>'+b+(c?'<i>'+c+'</i>':'');t.hidden=false;t.classList.toggle('mid',G.phase!=='menu');t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
 // 每天第一次打开：连续登录天数 +1（断了就从 1 重新算），并送一个元素
 function dayCheck(){const td=today();if(SV.day.last===td)return;const cont=SV.day.last===dayStr(Date.now()-864e5);SV.day.streak=cont?SV.day.streak+1:1;const first=!SV.day.last&&!SV.w;SV.day.last=td;
   if(!first){const got=unlockN(SV.day.streak%7===0?3:1);if(got.length)toast('连续登录 '+SV.day.streak+' 天','解锁 '+got.map(e=>e.name).join('、'),'明天再来还有奖励')}saveLO()}
@@ -1338,7 +1346,7 @@ function arcEnd(w){const i=G.arc.i,lo0=G.mo&&G.mo.lo0,last=i===ARC.length-1,up=$
   if(w===0){qAdd('arc');if(i+1>SV.arc){SV.arc=i+1;saveLO()}if(last){ach('clear');$('rest').innerHTML='<em>通关！</em>六关全部打通'+up;$('again').textContent='再闯一次';G.mo={arc:0,lo0}}
     else{$('rest').innerHTML=`<em>第 ${i+1} 关</em> 通过`+up;$('again').textContent=i+1===ARC.length-1?'挑战 Boss':'下一关';G.mo={arc:i+1,lo0}}}
   else{$('rest').innerHTML=`止步 <em>第 ${i+1} 关</em>`+up;$('again').textContent='重试本关';G.mo={arc:i,lo0}}}
-function toHub(){$('tut').hidden=true;tutCb=null;G.tut=null;G.paused=false;$('pause').hidden=$('pauseb').hidden=$('tryd').hidden=true;$('net').classList.remove('busy');netBye();net=null;G.net=null;G.mode=null;G.mo=null;$('stage').classList.remove('tall');if(G.phase!=='menu')wipe();G.phase='menu';G.ko=null;G.zoom=1;setMusic('hub');hud.hidden=true;$('res').hidden=$('shop').hidden=$('help').hidden=$('net').hidden=$('achv').hidden=$('qv').hidden=true;$('hub').hidden=false;msg.classList.remove('show');cut.classList.remove('show');$('c1').classList.remove('on');$('c2').classList.remove('on');ftClear();hubInit()}
+function toHub(){clearInterval(nqT);$('netq').hidden=true;$('tut').hidden=true;tutCb=null;G.tut=null;G.paused=false;$('pause').hidden=$('pauseb').hidden=$('tryd').hidden=true;$('net').classList.remove('busy');netBye();net=null;G.net=null;G.mode=null;G.mo=null;$('stage').classList.remove('tall');if(G.phase!=='menu')wipe();G.phase='menu';G.ko=null;G.zoom=1;setMusic('hub');hud.hidden=true;$('res').hidden=$('shop').hidden=$('help').hidden=$('net').hidden=$('achv').hidden=$('qv').hidden=true;$('hub').hidden=false;msg.classList.remove('show');cut.classList.remove('show');$('c1').classList.remove('on');$('c2').classList.remove('on');ftClear();hubInit()}
 
 function step(){
   if(G.paused&&!G.net&&G.phase!=='menu')return;
@@ -1601,15 +1609,16 @@ function peerLeft(m){if(!net||net.gone)return;net.gone=1;if(G.net==='host'&&NR)t
 function leaveNet(m){peerLeft(m)}
 function netMsg(t){$('netmsg').textContent=t;$('nfullw').hidden=true;$('net').classList.remove('full')}
 // 房间满了：说明情况，给一个观战按钮
-function roomFull(code){netMsg('房间 '+code+' 已经满了：两位玩家正在对战。你可以观战，或者返回。');$('net').classList.remove('busy');$('net').classList.add('full');const b=$('nfullw');b.hidden=false;b.onclick=()=>{snd('sel');b.hidden=true;netJoin(code,'watch')}}
+function roomFull(code,toWatch){netMsg('房间 '+code+' 已经满了：两位玩家正在对战。你可以观战，或者返回。');$('net').classList.remove('busy');$('net').classList.add('full');const b=$('nfullw');b.hidden=false;b.onclick=()=>{snd('sel');b.hidden=true;toWatch()}}
 addEventListener('visibilitychange',()=>{if(net)net.last=Math.max(net.last,G.frame-60)});
 let npv=-1;
 function netLo(){const v=npv;return(v>=0&&SV.pre[v]&&loFrom(SV.pre[v].ids))||LO[0]}
-function startNet(role,ids,peer,ex){ex=ex||{};net={opp:cleanName(ex.nm),role,peer,watch:role==='watch',seq:0,sn:0,eid:0,ev:[],q:[],qid:0,pid:0,pb:{},h:[0,0,0],last:G.frame,snap:null};G.net=role==='host'?'host':'guest';
+function startNet(role,ids,peer,ex){ex=ex||{};setTimeout(netQ,1500);net={opp:cleanName(ex.nm),role,peer,watch:role==='watch',seq:0,sn:0,eid:0,ev:[],q:[],qid:0,pid:0,pb:{},h:[0,0,0],last:G.frame,snap:null};G.net=role==='host'?'host':'guest';
   const ol=loFrom(ids)||randLO(),mine=NLO||LO[0],l1=ex.lo1&&loFrom(ex.lo1);
   startMatch('net',role==='host'?{lo0:mine,lo1:ol}:{lo0:ol,lo1:l1||(role==='watch'?randLO():mine),stage:ex.stage})}
 async function netJoin(code,role){if(role===true)role='host';else if(!role)role='guest';NLO=netLo();
-  let room;try{if(NR){await NR.leave().catch(()=>{});NR=null}room=NR=await ROOM.join('duel-'+code,role)}catch(e){NR=null;const m=e&&e.message;netMsg(m==='nohost'?'没有找到房间 '+code+'：确认房间码，或者让对方先点“创建房间”。':m==='taken'?'这个房间码正在被使用，请再点一次“创建房间”换一个。':m==='blocked'?'这个页面里连不上联机服务器，请打开网站版再试。':'连不上房间，请检查网络后再试。');return}
+  netMsg(role==='host'?'正在创建房间…':role==='watch'?'正在进入房间 '+code+' 观战…':'正在加入房间 '+code+'…');$('net').classList.add('busy');
+  let room;try{if(NR){await NR.leave().catch(()=>{});NR=null}room=NR=await ROOM.join('duel-'+code,role,city=>{if(!NR)netMsg('连不上房间的直连（对方可能在别的地区或网络）。正在把你转到中继服务器'+(city?' '+city:'')+'，对战可能会有一点延迟…')})}catch(e){NR=null;$('net').classList.remove('busy');const m=e&&e.message;netMsg(m==='nohost'?'没有找到房间 '+code+'：确认房间码，或者让对方先点“创建房间”。':m==='taken'?'这个房间码正在被使用，请再点一次“创建房间”换一个。':m==='blocked'?'这个页面里连不上联机服务器，请打开网站版再试。':'连不上房间，请检查网络后再试。');return}
   $('net').classList.add('busy');let me=null,started=false,hiT=0,pend=null;const net0=G.frame;const go=to=>room.emit('go',{lo:loIds(G.mo.lo0),lo1:loIds(G.mo.lo1),to,stage:G.stage,nm:MYNAME.slice(0,16)}).catch(()=>{});
   if(role==='host'){netMsg('房间码 '+code+' · 等待对手加入…（别人也能用这个码观战）');
     room.on('in',m=>{if(!net||G.net!=='host'||m.peer!==net.peer||!m.data)return;const d=m.data;net.last=G.frame;if(Array.isArray(d.h))net.h=d.h;if(d.rm)net.rmG=1;
@@ -1618,22 +1627,24 @@ async function netJoin(code,role){if(role===true)role='host';else if(!role)role=
       if(!started){started=true;const who=cleanName(m.data.nm)||'对手';$('netmsg').innerHTML=who+' 加入了房间！对战马上开始…';snd('buff');room.emit('soon',{to:m.peer,nm:MYNAME.slice(0,16)}).catch(()=>{});
         pend={peer:m.peer,t:setTimeout(()=>{pend=null;if(NR!==room)return;startNet('host',m.data.lo,m.peer,{nm:m.data.nm});go(m.peer)},2500)}}
       else if(net&&G.net==='host'&&G.frame-net.last>120){net.peer=m.peer;net.last=G.frame;net.pid=0;go(m.peer)}
-      else if(m.peer!==(net?net.peer:pend&&pend.peer))room.emit('full',{to:m.peer}).catch(()=>{})})}   // 房间已经有两个人：告诉后来的人   // 对手刷新页面后用同一个房间码回来
+      else if(m.peer!==(net?net.peer:pend&&pend.peer))room.emit('full',{to:m.peer}).catch(()=>{})});
+    room.on('wq',m=>{if(m.isMe||!net||G.net!=='host'||!G.mo||!G.mo.lo0)return;room.emit('meta',{lo0:loIds(G.mo.lo0),lo1:loIds(G.mo.lo1),stage:G.stage}).catch(()=>{})})}   // 房间已经有两个人：告诉后来的人   // 对手刷新页面后用同一个房间码回来
   // 对方离开（主动退出、关页面或连接断开）
   room.on('bye',m=>{if(m.isMe||NR!==room)return;if(pend&&m.peer===pend.peer){clearTimeout(pend.t);pend=null;started=false;netMsg('房间码 '+code+' · 对方离开了，继续等待对手加入…');return}
     if(net&&(m.peer===net.peer))peerLeft(net.watch?'房主关闭了房间。':'');else if(!net&&role!=='host'){clearInterval(hiT);NR=null;room.leave().catch(()=>{});$('net').classList.remove('busy');netMsg('房主关闭了房间。')}});
   room.on('end',m=>{if(!m.isMe&&net&&net.watch&&m.peer===net.peer)peerLeft('有一方离开了，对局结束。')});
   room.on('soon',m=>{if(m.isMe||role!=='guest'||started)return;if(me&&m.data&&m.data.to===me){$('netmsg').innerHTML='已加入 '+(cleanName(m.data.nm)||'对手')+' 的房间！对战马上开始…';snd('buff')}});
   if(role==='host'){}
-  else{const watch=role==='watch';netMsg(watch?'已进入房间 '+code+' 观战。还没有开打，等两位玩家到齐就会自动开始…':'正在加入房间 '+code+'…');
+  else{const watch=role==='watch';if(watch)setTimeout(()=>{if(NR===room&&!net)netMsg('已进入房间 '+code+' 观战。还没有开打，等两位玩家到齐就会自动开始…')},1500);
     room.on('st',m=>{if(!net||G.net!=='guest'||m.peer!==net.peer)return;const d=m.data;if(d&&d.n>net.sn&&Array.isArray(d.f)){net.sn=d.n;net.snap=d}});
-    if(watch)room.on('meta',m=>{if(m.isMe||started||!m.data||!Array.isArray(m.data.lo0))return;started=true;startNet('watch',m.data.lo0,m.peer,{lo1:m.data.lo1,stage:m.data.stage})});
+    let wantW=watch,wst=false;room.on('meta',m=>{if(!wantW||wst||m.isMe||NR!==room||!m.data||!Array.isArray(m.data.lo0))return;wst=started=true;startNet('watch',m.data.lo0,m.peer,{lo1:m.data.lo1,stage:m.data.stage})});
+    if(watch)room.emit('wq',{}).catch(()=>{});
     else{room.on('hi',m=>{if(m.isMe&&m.sameTab)me=m.peer});
-      room.on('full',m=>{if(m.isMe||started||!m.data||!me||m.data.to!==me||NR!==room)return;started=true;clearInterval(hiT);roomFull(code)});
+      room.on('full',m=>{if(m.isMe||started||!m.data||!me||m.data.to!==me||NR!==room)return;started=true;clearInterval(hiT);roomFull(code,()=>{if(NR!==room)return;wantW=true;netMsg('正在进入房间 '+code+' 观战…');$('net').classList.add('busy');room.emit('wq',{}).catch(()=>{})})});
       room.on('go',m=>{if(m.isMe||started||!m.data)return;if(!me||m.data.to!==me)return;clearInterval(hiT);started=true;startNet('guest',m.data.lo,m.peer,{lo1:m.data.lo1,stage:m.data.stage,nm:m.data.nm})});
       const hi=()=>{if(NR!==room||started){clearInterval(hiT);return}room.emit('hi',{lo:loIds(NLO),nm:MYNAME.slice(0,16)}).catch(()=>{})};hi();hiT=setInterval(hi,1200)}}}
 $('m3').addEventListener('click',()=>{initAudio();snd('sel');$('hub').hidden=true;$('net').hidden=false;
-  netOpen();
+  netOpen();srvProbe();
   netMsg('一人创建房间，把四位房间码告诉对方；对方输入后加入，其他人可以用同一个码观战。'+(ROOM===P2P?'':' 在 Claude 里联机，对方必须登录 Claude，并且被你在分享菜单里加为“可互动”成员。'))});
 function netOpen(){const L=[['-1','用玩家 1 当前的搭配']].concat(SV.pre.map((q,i)=>[String(i),'预设：'+q.n]));if(!L[npv+1])npv=-1;$('nprb').textContent=L[npv+1][1];const box=$('nprl');box.hidden=true;box.innerHTML='';
   L.forEach((q,i)=>{const b=document.createElement('button');b.textContent=q[1];b.className=i===npv+1?'on':'';b.addEventListener('click',()=>{npv=i-1;snd('sel');netOpen()});box.appendChild(b)})}
@@ -1645,10 +1656,30 @@ $('njoin').addEventListener('click',()=>{const c=code4();if(c){snd('sel');netJoi
 $('nwatch').addEventListener('click',()=>{const c=code4();if(c){snd('sel');netJoin(c,'watch')}});
 $('nback').addEventListener('click',()=>{snd('sel');toHub()});
 // 联机通道：在 Claude 里用平台的房间；在普通网站上改用点对点连接（PeerJS），谁都能玩
+// 中继服务器（TURN）：两边连不上直连时（不同地区、学校或手机网络），数据改由它转发
+const RELAYS=[{name:'欧洲',urls:['turn:free.expressturn.com:3478','turn:free.expressturn.com:3478?transport=tcp'],username:'000000002112079736',credential:'vBi+22ipoXCUFYxO2EPKR5duQoo='}];   // ExpressTURN 免费版（巴黎、阿姆斯特丹）
+const STUNS=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+// 网址带 ?relay 时强制走中继，用来测试
+const iceCfg=()=>Object.assign({iceServers:STUNS.concat(RELAYS.map(r=>({urls:r.urls,username:r.username,credential:r.credential})))},/[?&]relay\b/.test(location.search)?{iceTransportPolicy:'relay'}:{});
+const RPING={};
+// 测一下到中继服务器的延迟：申请一次转发地址要来回两趟
+function probeRelay(r){return new Promise(res=>{let pc;try{pc=new RTCPeerConnection({iceServers:[{urls:r.urls,username:r.username,credential:r.credential}],iceTransportPolicy:'relay'})}catch(e){return res(-1)}
+  const t0=performance.now();let done=0;const fin=v=>{if(done)return;done=1;try{pc.close()}catch(e){}res(v)};
+  pc.onicecandidate=e=>{if(e.candidate&&/ typ relay /.test(e.candidate.candidate))fin(Math.max(1,Math.round((performance.now()-t0)/2)))};
+  pc.createDataChannel('p');pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>fin(-1));setTimeout(()=>fin(-1),5000)})}
+function srvTxt(){const L=RELAYS.map(r=>{const v=RPING[r.name];return '中继 <b>'+r.name+'</b> '+(v>0?v+' ms':v<0?'连不上':'测速中…')});
+  $('nsrv').innerHTML='服务器：<b>直连</b>（点对点，延迟最低）'+(L.length?' · '+L.join(' · ')+'（连不上直连时自动使用）':'')}
+function srvProbe(){$('nsrv').hidden=ROOM!==P2P;if(ROOM!==P2P)return;srvTxt();for(const r of RELAYS)probeRelay(r).then(v=>{RPING[r.name]=v;srvTxt()})}
+const relayName=u=>{const r=RELAYS.find(r=>u&&r.urls.some(x=>u.includes(x.replace(/^turns?:/,'').split('?')[0])))||RELAYS[0];return r?r.name:''};
+// 对局里显示连接方式和延迟
+let nqT=0;function netQ(){clearInterval(nqT);const q=$('netq');q.hidden=true;if(!net||!NR||!NR.link)return;
+  const upd=()=>{if(!net||!NR||!NR.link||G.mode!=='net'){clearInterval(nqT);q.hidden=true;return}NR.link(net.peer).then(L=>{if(!L||!net)return;
+    if(L.relay&&!net.rly){net.rly=1;toast('中继服务器','已转到中继服务器 '+relayName(L.url),'你们不在同一地区或网络，可能会有一点延迟')}
+    q.textContent=(L.relay?'中继服务器 '+relayName(L.url):'直连')+(L.rtt>=0?' · '+L.rtt+' ms':'');q.hidden=false}).catch(()=>{})};upd();nqT=setInterval(upd,2000)}
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('blocked'));document.head.appendChild(sc)})}
-const P2P={join(name,role){return loadPeer().then(()=>new Promise((res,rej)=>{
+const P2P={join(name,role,onSlow){return loadPeer().then(()=>new Promise((res,rej)=>{
   const hostId='elemduel-'+String(name).replace(/[^a-z0-9-]/g,''),isHost=role==='host',H={},conns=new Set();let myId=null,live=false,done=false;
-  const peer=isHost?new Peer(hostId,{debug:0}):new Peer({debug:0});
+  const po={debug:0,config:iceCfg()},peer=isHost?new Peer(hostId,po):new Peer(po);
   const fail=m=>{if(done)return;done=true;try{peer.destroy()}catch(e){}rej(new Error(m))},ok=api=>{if(done)return;done=true;res(api)};
   const deliver=(t,d,from,me)=>{for(const f of H[t]||[])try{f({topic:t,data:d,peer:from,isMe:me,sameTab:me,by:null,kind:'viewer',guest:false})}catch(e){}};
   const wire=c=>{c.on('data',m=>{if(m&&typeof m.t==='string'&&/^[a-z]{1,8}$/.test(m.t))deliver(m.t,m.d,c.peer,false)});const gone=()=>{if(conns.delete(c))deliver('bye',{},c.peer,false)};c.on('close',gone);c.on('error',gone);
@@ -1656,12 +1687,16 @@ const P2P={join(name,role){return loadPeer().then(()=>new Promise((res,rej)=>{
     let bad=0,op=0;const iv=setInterval(()=>{const pc=c.peerConnection,st=pc&&pc.iceConnectionState;if(conns.has(c))op=1;else if(op){clearInterval(iv);return}if(st==='failed'||st==='closed'||st==='disconnected'){if(++bad>=3){clearInterval(iv);gone();try{c.close()}catch(e){}}}else bad=0},1000)};
   const api={on(t,f){(H[t]||(H[t]=[])).push(f);return()=>{}},
     emit(t,d){const m={t,d};for(const c of conns)if(c.open)try{c.send(m)}catch(e){}deliver(t,d,myId,true);return Promise.resolve()},
-    open:p=>[...conns].some(c=>c.peer===p&&c.open),leave(){try{peer.destroy()}catch(e){}conns.clear();live=false;return Promise.resolve()},connected:()=>live};
-  const to=setTimeout(()=>fail('timeout'),12000);
-  peer.on('error',e=>{const ty=e&&e.type;if(!done){clearTimeout(to);fail(ty==='peer-unavailable'?'nohost':ty==='unavailable-id'?'taken':ty==='browser-incompatible'||ty==='network'||ty==='server-error'||ty==='socket-error'?'blocked':'net')}});
+    open:p=>[...conns].some(c=>c.peer===p&&c.open),
+    link(p){const c=[...conns].find(c=>c.peer===p&&c.open),pc=c&&c.peerConnection;if(!pc)return Promise.resolve(null);
+      return pc.getStats().then(st=>{let pr=null;st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pr=st.get(r.selectedCandidatePairId)});
+        if(!pr)st.forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pr=r});if(!pr)return null;const l=st.get(pr.localCandidateId),o=st.get(pr.remoteCandidateId);
+        return{relay:!!((l&&l.candidateType==='relay')||(o&&o.candidateType==='relay')),url:l&&l.url||'',rtt:pr.currentRoundTripTime!=null?Math.round(pr.currentRoundTripTime*1000):-1}})},leave(){try{peer.destroy()}catch(e){}conns.clear();live=false;return Promise.resolve()},connected:()=>live};
+  const to=setTimeout(()=>fail('timeout'),RELAYS.length?30000:12000),slow=setTimeout(()=>{if(!done&&!isHost&&myId&&RELAYS.length&&onSlow)onSlow(relayName(''))},5000);
+  peer.on('error',e=>{const ty=e&&e.type;if(!done){clearTimeout(to);clearTimeout(slow);fail(ty==='peer-unavailable'?'nohost':ty==='unavailable-id'?'taken':ty==='browser-incompatible'||ty==='network'||ty==='server-error'||ty==='socket-error'?'blocked':'net')}});
   peer.on('open',id=>{myId=id;
-    if(isHost){peer.on('connection',c=>{wire(c);c.on('open',()=>conns.add(c))});live=true;clearTimeout(to);ok(api)}
-    else{const c=peer.connect(hostId,{reliable:true});wire(c);c.on('open',()=>{conns.add(c);live=true;clearTimeout(to);ok(api)})}})}))}};
+    if(isHost){peer.on('connection',c=>{wire(c);c.on('open',()=>conns.add(c))});live=true;clearTimeout(to);clearTimeout(slow);ok(api)}
+    else{const c=peer.connect(hostId,{reliable:true});wire(c);c.on('open',()=>{conns.add(c);live=true;clearTimeout(to);clearTimeout(slow);ok(api)})}})}))}};
 const useP2P=()=>{ROOM=P2P;$('m3').disabled=false;$('m3s').textContent='和朋友各开一个页面对打'};
 // 在 Claude 页面里，外部联机服务器会被拦截，所以只能用平台的房间；平台不给房间时（未登录、只凭公开链接打开、没有可互动权限）直接说明原因
 const noRoom=()=>{ROOM=null;$('m3').disabled=true;$('m3s').textContent='这里不能联机：需登录并被邀请为可互动成员，或改用网站版'};
